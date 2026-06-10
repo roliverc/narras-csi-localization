@@ -1,0 +1,173 @@
+[dataset]
+raw_dir = "data/raw/dichasus-cf0x"
+processed_dir = "outputs/preprocessed/dichasus-cf0x"
+trajectory_ids = ["cf02", "cf03", "cf04", "cf05", "cf07"]
+
+# trajectory supervision
+labeled_train_trajectories = ["cf02"]
+unlabeled_train_trajectories = ["cf04", "cf05"]
+
+# Hold out the pseudorandom trajectory for true model selection (validation).
+val_trajectories = ["cf07"]
+test_trajectories = ["cf03"]
+
+random_seed = 7
+target_subcarriers = 1024
+apply_reference_compensation = true
+apply_common_phase_slope_correction = true
+standardize = true
+standardize_per_component = true
+teacher_neighbors = 10
+teacher_temperature = 0.1
+
+# Settings for dataset downloads
+auto_download = true
+download_timeout_seconds = 120
+download_verify_ssl = true
+download_allow_insecure_fallback = true
+download_max_retries = 3
+download_retry_backoff_seconds = 3.0
+verify_existing_downloads = true
+dataverse_base_url = "https://darus.uni-stuttgart.de"
+dataset_persistent_id = "doi:10.18419/DARUS-2854"
+offset_base_url = "https://dichasus.inue.uni-stuttgart.de/datasets/data/dichasus-cf0x"
+
+[model]
+chart_dim = 16
+localization_dim = 2 # (x,y)
+
+[model.encoder]
+latent_dim = 64
+conv_channels = [32, 64, 128]
+kernel_sizes = [[3, 7], [3, 5], [3, 5]]
+strides = [[1, 2], [2, 2], [2, 2]]
+dropout = 0.1
+
+[model.trigger]
+hidden_dim = 64
+ema_alpha = 0.9
+threshold_grid_size = 1001
+stochastic_training = true
+
+[model.fusion]
+raa_embedding_dim = 16
+set_hidden_dim = 128
+pooled_dim = 128
+
+[training]
+budgets = [1, 2, 3, 4]
+batch_size = 8
+
+# Training and evaluation window configs
+sequence_length = 32
+sparse_sequence_length = 64
+train_window_stride = 32
+sparse_train_window_stride = 64
+eval_window_stride = 32
+
+# PCA configs
+pca_max_samples = 8192
+
+# Epochs, learning rate, early stopping
+epochs = 50
+dense_epochs = 135
+dense_early_stopping_patience = 24
+sparse_epochs = 120
+learning_rate = 0.001
+
+# Dense model scheduler configs.
+dense_scheduler_factor = 0.5
+dense_scheduler_patience = 8
+dense_scheduler_min_lr = 0.00001
+sparse_scheduler_factor = 0.5
+
+# Sparse model scheduler configs.
+sparse_scheduler_patience = 8
+sparse_scheduler_min_lr = 0.000005
+sparse_trigger_learning_rate = 0.001
+sparse_fusion_learning_rate = 0.0001
+sparse_encoder_learning_rate = 0.00005
+
+# Unsupervised learning configs.
+unlabeled_auxiliary_batch_ratio = 0.5
+unlabeled_auxiliary_chart_weight = 1.0
+teacher_pooled_distillation_weight = 1.0
+teacher_chart_distillation_weight = 0.5
+teacher_position_distillation_weight = 0.5
+weight_decay = 0.0001
+clip_grad_norm = 5.0
+lambda_cc = 1.0
+tau = 0.2
+sigma_cc = 0.1
+
+# Budget-violation penalties
+activity_band_lower_margin = 0.5
+activity_band_upper_margin = 0.25
+sparse_full_budget_activity_slack = 0.05
+activity_band_weight = 1.0
+activity_underuse_weight = 1.0
+activity_overuse_weight = 2.0
+null_report_penalty_weight = 0.5
+activity_underuse_anneal_end_epoch = 50
+
+# Per-epoch threshold search configs.
+threshold_search_candidate_count = 25
+threshold_calibration_geometry_weight = 0.1
+
+# Lambda=0 full-budget anti-collapse overrides
+lambda0_activity_target_weight_override = 5.0
+lambda0_full_budget_activity_slack_override = 0.25
+lambda0_full_budget_activity_cap_weight_override = 20.0
+lambda0_full_budget_activity_floor_slack_override = 0.95
+lambda0_full_budget_activity_floor_weight_override = 20.0
+
+# Null reporting penalties
+selection_max_null_report_probability = 0.05
+selection_null_report_weight = 2.0
+
+# Sparse model warm start configs.
+sparse_warm_start_from_dense = true
+sparse_trigger_warmup_epochs = 5
+sparse_encoder_unfreeze_epoch = 40
+sparse_early_stopping_start_epoch = 50
+sparse_early_stopping_patience = 24
+selection_geometry_weight = 0.1
+
+# Channel-charting loss weights
+chart_selection_localization_weight = 0.05
+chart_selection_budget_gap_weight = 0.25
+sparse_scheduler_chart_weight = 0.25
+
+# Device, no. of workers
+device = "cuda"
+num_workers = 0
+
+[evaluation]
+trustworthiness_neighbors = [5, 10, 20]
+continuity_neighbors = [5, 10, 20]
+spatial_grid_size = 40
+activity_band_lower_margin = 0.5
+activity_band_upper_margin = 0.25
+save_per_sample_outputs = true
+
+[tracking]
+enable_local = true
+enable_wandb = false
+wandb_project = "etdi-dichasus"
+wandb_mode = "online"
+eval_every_epochs = 1
+evaluate_train_split = false
+evaluate_test_split = false
+
+[artifacts]
+runs_dir = "outputs/runs"
+artifacts_dir = "outputs/artifacts"
+dpi = 600
+
+methods = []
+seeds = []
+
+[experiment]
+method_preset = "core"
+methods = []
+seeds = [7]
