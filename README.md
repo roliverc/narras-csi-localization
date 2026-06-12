@@ -2,6 +2,22 @@
 
 This repository contains the PyTorch implementation used to train and evaluate the NARRAS/ETDI localization models on the `dichasus-cf0x` dataset split reported in the paper **NARRAS: Edge-Triggered Distributed Inference for CSI-Based Localization in Vehicular IoT Networks**. It includes the proposed recurrent novelty trigger, the ETDI ablations, and the baselines used in the main comparison.
 
+The paper preprint is available on arXiv: <https://arxiv.org/abs/2606.11914>.
+
+If you use this code or build on the paper, please cite:
+
+```bibtex
+@misc{oliver2026narrasedgetriggereddistributedinference,
+      title={NARRAS: Edge-Triggered Distributed Inference for CSI-Based Localization in Vehicular IoT Networks}, 
+      author={Rodrigo Oliver and Ricardo Vazquez Alvarez and Alejandro Lancho and Stefano Rini},
+      year={2026},
+      eprint={2606.11914},
+      archivePrefix={arXiv},
+      primaryClass={eess.SP},
+      url={https://arxiv.org/abs/2606.11914}, 
+}
+```
+
 The experiments are organized around `configs/experiment.toml`, with a companion `lambda_cc = 0` configuration for the localization-only RNT variant. The artifact builder produces the result tables and localization-error figures used in the paper.
 
 ## Dataset
